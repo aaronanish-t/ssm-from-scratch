@@ -1,0 +1,6 @@
+# install torch first (CPU or CUDA build), see README
+numpy
+scipy
+matplotlib
+datasets
+pytest

@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+# checkpoints stay local; configs, logs and results are committed
+runs/*/model.pt
