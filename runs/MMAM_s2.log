@@ -1,0 +1,18 @@
+[MMAM_s2] 816,506 params | 1200 steps x 4096 tokens
+[MMAM_s2] step 200 | train 1.9964 | val 1.9879 | 108s
+[MMAM_s2] step 400 | train 1.7823 | val 1.8190 | 218s
+[MMAM_s2] step 600 | train 1.7594 | val 1.7352 | 329s
+[MMAM_s2] step 800 | train 1.6364 | val 1.6630 | 440s
+[MMAM_s2] step 1000 | train 1.5880 | val 1.6141 | 550s
+[MMAM_s2] step 1200 | train 1.5694 | val 1.5913 | 661s
+{
+  "name": "MMAM_s2",
+  "pattern": "MMAM",
+  "seed": 2,
+  "n_params": 816506,
+  "teacher": null,
+  "val_loss": 1.5913,
+  "val_bpc": 2.2957606185666073,
+  "train_seconds": 661.3,
+  "train_tokens_per_s": 7433
+}

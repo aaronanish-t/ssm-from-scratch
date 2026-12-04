@@ -1,0 +1,11 @@
+{
+  "name": "MMAM_s2",
+  "pattern": "MMAM",
+  "seed": 2,
+  "n_params": 816506,
+  "teacher": null,
+  "val_loss": 1.5913,
+  "val_bpc": 2.2957606185666073,
+  "train_seconds": 661.3,
+  "train_tokens_per_s": 7433
+}

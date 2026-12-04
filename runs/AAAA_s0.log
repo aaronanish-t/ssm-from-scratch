@@ -1,0 +1,18 @@
+[AAAA_s0] 841,984 params | 1200 steps x 4096 tokens
+[AAAA_s0] step 200 | train 2.7340 | val 2.7067 | 102s
+[AAAA_s0] step 400 | train 2.3963 | val 2.4247 | 198s
+[AAAA_s0] step 600 | train 2.2530 | val 2.1775 | 287s
+[AAAA_s0] step 800 | train 1.8897 | val 2.0090 | 376s
+[AAAA_s0] step 1000 | train 1.8565 | val 1.9070 | 471s
+[AAAA_s0] step 1200 | train 1.7647 | val 1.8515 | 553s
+{
+  "name": "AAAA_s0",
+  "pattern": "AAAA",
+  "seed": 0,
+  "n_params": 841984,
+  "teacher": null,
+  "val_loss": 1.8515,
+  "val_bpc": 2.671149868205916,
+  "train_seconds": 553.2,
+  "train_tokens_per_s": 8885
+}

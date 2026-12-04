@@ -1,0 +1,11 @@
+{
+  "name": "MMMM_s0",
+  "pattern": "MMMM",
+  "seed": 0,
+  "n_params": 818936,
+  "teacher": null,
+  "val_loss": 1.5805,
+  "val_bpc": 2.280179512125007,
+  "train_seconds": 724.5,
+  "train_tokens_per_s": 6784
+}

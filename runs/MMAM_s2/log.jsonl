@@ -1,0 +1,6 @@
+{"step": 200, "train_loss": 1.9964, "val_loss": 1.9879, "elapsed": 108.2}
+{"step": 400, "train_loss": 1.7823, "val_loss": 1.819, "elapsed": 218.5}
+{"step": 600, "train_loss": 1.7594, "val_loss": 1.7352, "elapsed": 328.9}
+{"step": 800, "train_loss": 1.6364, "val_loss": 1.663, "elapsed": 439.6}
+{"step": 1000, "train_loss": 1.588, "val_loss": 1.6141, "elapsed": 550.3}
+{"step": 1200, "train_loss": 1.5694, "val_loss": 1.5913, "elapsed": 661.3}

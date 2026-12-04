@@ -1,0 +1,33 @@
+{
+  "pattern": "MMAM",
+  "seed": 2,
+  "name": "",
+  "block_size": 256,
+  "batch_size": 16,
+  "steps": 1200,
+  "lr": 0.003,
+  "min_lr_ratio": 0.1,
+  "warmup": 100,
+  "weight_decay": 0.1,
+  "grad_clip": 1.0,
+  "eval_every": 200,
+  "eval_batches": 16,
+  "threads": 0,
+  "teacher": "",
+  "kd_alpha": 0.5,
+  "kd_temperature": 2.0,
+  "model": {
+    "vocab_size": 149,
+    "pattern": "MMAM",
+    "d_model": 128,
+    "n_head": 4,
+    "block_size": 256,
+    "d_inner": 160,
+    "headdim": 16,
+    "d_state": 16,
+    "d_conv": 4,
+    "chunk": 16,
+    "dropout": 0.0
+  },
+  "n_params": 816506
+}

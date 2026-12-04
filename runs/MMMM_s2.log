@@ -1,0 +1,18 @@
+[MMMM_s2] 818,936 params | 1200 steps x 4096 tokens
+[MMMM_s2] step 200 | train 1.9687 | val 1.9698 | 116s
+[MMMM_s2] step 400 | train 1.7526 | val 1.8042 | 236s
+[MMMM_s2] step 600 | train 1.7471 | val 1.7194 | 356s
+[MMMM_s2] step 800 | train 1.6302 | val 1.6531 | 478s
+[MMMM_s2] step 1000 | train 1.5702 | val 1.6027 | 598s
+[MMMM_s2] step 1200 | train 1.5557 | val 1.5790 | 718s
+{
+  "name": "MMMM_s2",
+  "pattern": "MMMM",
+  "seed": 2,
+  "n_params": 818936,
+  "teacher": null,
+  "val_loss": 1.579,
+  "val_bpc": 2.278015469563673,
+  "train_seconds": 718.3,
+  "train_tokens_per_s": 6843
+}
