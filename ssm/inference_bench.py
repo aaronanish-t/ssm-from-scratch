@@ -23,7 +23,7 @@ import torch
 from .model import LM, ModelConfig, cache_bytes
 
 ROOT = Path(__file__).resolve().parent.parent
-PATTERNS = ("AAAA", "MMMM", "MMAM")
+PATTERNS = ("AAAA", "MMMM", "MMAM", "LLLL")
 
 
 @torch.no_grad()

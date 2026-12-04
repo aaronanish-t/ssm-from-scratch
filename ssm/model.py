@@ -1,17 +1,18 @@
-"""A small language model whose layers are attention, Mamba-2, or a mix.
+"""A small language model whose layers are attention, Mamba-2, a liquid CfC cell, or a mix.
 
 Every layer is   x + Mixer(RMSNorm(x))   then   x + MLP(RMSNorm(x)),
 so the only thing that changes between models is the mixer: how a position
 reads from earlier positions. `pattern` names the mixer of each layer:
-"AAAA" is a Transformer, "MMMM" is Mamba-2, "MMAM" a hybrid.
+"AAAA" is a Transformer, "MMMM" is Mamba-2, "MMAM" a hybrid, "LLLL" a liquid
+network (cfc.py).
 
 The Mamba-2 mixer (`Mamba2Mixer`) is written out here; its core recurrence is
 in ssd.py. The attention mixer uses PyTorch's fused scaled_dot_product_attention:
 it is the baseline, not the subject.
 
-Positions: models with at least one Mamba layer use no positional encoding,
-because the recurrence already knows order (as in Jamba). The pure attention
-model gets learned position embeddings.
+Positions: models with at least one recurrent (Mamba or CfC) layer use no
+positional encoding, because the recurrence already knows order (as in Jamba).
+The pure attention model gets learned position embeddings.
 
 Both mixers support `step`, one token at a time with a cache, for generation:
 attention caches every past key and value (grows with length), Mamba caches a
@@ -27,7 +28,10 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from .cfc import CfCMixer
 from .ssd import ssd_chunked
+
+MIXERS = "AML"   # A = attention, M = Mamba-2, L = liquid (CfC)
 
 
 @dataclass
@@ -42,6 +46,8 @@ class ModelConfig:
     d_state: int = 16           # Mamba state size N
     d_conv: int = 4             # Mamba causal convolution width
     chunk: int = 16             # SSD chunk length (16 was fastest on CPU at length 256)
+    cfc_hidden: int = 96        # CfC state size (96 / 96 ~ matches attention's parameters)
+    cfc_backbone: int = 96      # CfC backbone width
     dropout: float = 0.0
 
     def to_dict(self) -> dict:
@@ -159,7 +165,12 @@ class Layer(nn.Module):
         super().__init__()
         self.kind = kind
         self.n1, self.n2 = RMSNorm(cfg.d_model), RMSNorm(cfg.d_model)
-        self.mixer = Attention(cfg) if kind == "A" else Mamba2Mixer(cfg)
+        if kind == "A":
+            self.mixer = Attention(cfg)
+        elif kind == "M":
+            self.mixer = Mamba2Mixer(cfg)
+        else:
+            self.mixer = CfCMixer(cfg.d_model, cfg.cfc_hidden, cfg.cfc_backbone)
         self.mlp = MLP(cfg)
         self.drop = nn.Dropout(cfg.dropout)
 
@@ -176,11 +187,12 @@ class Layer(nn.Module):
 class LM(nn.Module):
     def __init__(self, cfg: ModelConfig):
         super().__init__()
-        if not cfg.pattern or set(cfg.pattern) - {"A", "M"}:
-            raise ValueError(f"pattern must be letters A and M, got {cfg.pattern!r}")
+        if not cfg.pattern or set(cfg.pattern) - set(MIXERS):
+            raise ValueError(f"pattern must use the letters {MIXERS}, got {cfg.pattern!r}")
         self.cfg = cfg
         self.emb = nn.Embedding(cfg.vocab_size, cfg.d_model)
-        self.pos = nn.Embedding(cfg.block_size, cfg.d_model) if "M" not in cfg.pattern else None
+        # only a pure attention model needs positions; any recurrent layer already knows order
+        self.pos = nn.Embedding(cfg.block_size, cfg.d_model) if set(cfg.pattern) == {"A"} else None
         self.layers = nn.ModuleList(Layer(cfg, k) for k in cfg.pattern)
         self.norm = RMSNorm(cfg.d_model)
         self.head = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)

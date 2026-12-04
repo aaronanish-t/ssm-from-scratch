@@ -22,7 +22,7 @@ RESULTS = ROOT / "results"
 README = ROOT / "README.md"
 START, END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
 NAMES = {"AAAA": "Transformer (4 attention layers)", "MMMM": "Mamba-2 (4 SSD layers)",
-         "MMAM": "Hybrid (3 SSD + 1 attention)"}
+         "MMAM": "Hybrid (3 SSD + 1 attention)", "LLLL": "Liquid CfC (4 CfC layers)"}
 ORDER = list(NAMES)
 
 
