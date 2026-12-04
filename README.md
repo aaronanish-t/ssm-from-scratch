@@ -37,8 +37,15 @@ a laptop CPU (Intel i5-1235U, no GPU), so the models are small; the code runs un
 | Transformer (4 attention layers) | 841,984 | 3 | **2.700 ± 0.039** | — | — | 8.5 min | 9,726 |
 | Mamba-2 (4 SSD layers) | 818,936 | 3 | **2.281 ± 0.003** | -0.420 | 0.003 | 12.1 min | 6,788 |
 | Hybrid (3 SSD + 1 attention) | 816,506 | 3 | **2.296 ± 0.004** | -0.404 | 0.003 | 11.2 min | 7,348 |
+| Liquid CfC (4 CfC layers) | 831,616 | 3 | **2.414 ± 0.000** | -0.286 | 0.006 | 40.7 min | 2,012 |
 
 ![validation curves](results/val_curves.png)
+
+### Knowledge distillation across architectures
+
+| student | teacher | seeds | val bits/char, from scratch | val bits/char, distilled | change | p (Welch t) |
+|---|---|---|---|---|---|---|
+| Transformer (4 attention layers) | Mamba-2 (4 SSD layers) | 3 | 2.700 ± 0.039 | **2.530 ± 0.022** | -0.171 | 0.006 |
 
 ### Longer context than in training (bits/char on the same last 128 characters)
 
@@ -47,22 +54,25 @@ a laptop CPU (Intel i5-1235U, no GPU), so the models are small; the code runs un
 | Transformer (4 attention layers) | 2.734 | 2.737 | can't run | can't run | can't run |
 | Mamba-2 (4 SSD layers) | 2.326 | 2.293 | 2.293 | 2.293 | 2.293 |
 | Hybrid (3 SSD + 1 attention) | 2.344 | 2.309 | 2.314 | 2.317 | 2.321 |
+| Liquid CfC (4 CfC layers) | 2.472 | 2.444 | 2.444 | 2.444 | 2.444 |
 
 ### Generation cost per new token, by context length (CPU, 10 threads, batch 1)
 
 | model | 256 tokens | 1,024 tokens | 4,096 tokens | 8,192 tokens |
 |---|---|---|---|---|
-| Transformer (4 attention layers) | 3.45 ms, 1,152 KB | 4.16 ms, 4,224 KB | 7.25 ms, 16,512 KB | 12.76 ms, 32,896 KB |
-| Mamba-2 (4 SSD layers) | 5.00 ms, 49 KB | 4.91 ms, 49 KB | 5.51 ms, 49 KB | 5.44 ms, 49 KB |
-| Hybrid (3 SSD + 1 attention) | 5.17 ms, 325 KB | 5.39 ms, 1,093 KB | 5.86 ms, 4,165 KB | 6.97 ms, 8,261 KB |
+| Transformer (4 attention layers) | 2.73 ms, 1,152 KB | 4.93 ms, 4,224 KB | 7.09 ms, 16,512 KB | 10.27 ms, 32,896 KB |
+| Mamba-2 (4 SSD layers) | 5.23 ms, 49 KB | 4.50 ms, 49 KB | 4.68 ms, 49 KB | 5.66 ms, 49 KB |
+| Hybrid (3 SSD + 1 attention) | 5.36 ms, 325 KB | 5.54 ms, 1,093 KB | 5.04 ms, 4,165 KB | 6.59 ms, 8,261 KB |
+| Liquid CfC (4 CfC layers) | 3.48 ms, 2 KB | 3.50 ms, 2 KB | 3.30 ms, 2 KB | 3.67 ms, 2 KB |
 
 Full forward pass (training and prompt processing), tokens per second:
 
 | model | length 256 | length 1,024 | length 4,096 | length 8,192 |
 |---|---|---|---|---|
-| Transformer (4 attention layers) | 22,156 | 26,178 | 14,458 | 8,804 |
-| Mamba-2 (4 SSD layers) | 7,535 | 16,207 | 12,314 | 8,042 |
-| Hybrid (3 SSD + 1 attention) | 9,514 | 18,225 | 12,506 | 8,237 |
+| Transformer (4 attention layers) | 23,973 | 25,267 | 14,076 | 8,760 |
+| Mamba-2 (4 SSD layers) | 7,262 | 15,890 | 12,226 | 7,900 |
+| Hybrid (3 SSD + 1 attention) | 9,596 | 18,370 | 12,759 | 8,131 |
+| Liquid CfC (4 CfC layers) | 1,032 | 1,071 | 1,370 | 1,354 |
 
 <!-- RESULTS:END -->
 
@@ -78,15 +88,30 @@ Full forward pass (training and prompt processing), tokens per second:
   2,048 (8× its training length): it neither uses the extra context nor breaks on it. The hybrid
   degrades slowly past 256 (2.309 → 2.321), which is the attention layer seeing lengths it never
   trained on. The Transformer cannot run past 256 at all because of its learned position table.
+- **The liquid network.** The CfC model lands between the two: 2.414 bits/char, 0.29 better than
+  attention (p = 0.006) and 0.13 worse than Mamba-2. Its three seeds end within 0.0005 of each
+  other (sd 0.0002, shown as ± 0.000), although their training curves differ along the way. Like
+  Mamba-2 it stays flat out to 2,048 characters of context. The price is training speed: with
+  no parallel scan it loops over time, so it trained at 2,000 tokens/s, about a fifth of
+  attention's, and took 41 minutes instead of 8–12.
 - **Generation cost.** Per new token, attention's cache grows linearly (33 MB at 8,192 tokens) and
-  its time grows with it (3.5 → 12.8 ms). Mamba-2's state is 49 KB at every length and its time
-  stays about 5 ms. At short contexts attention is faster on this CPU; the lines cross between
-  1,024 and 4,096 tokens. The hybrid sits in between, with a cache a quarter of the Transformer's.
+  its time grows with it (2.7 → 10.3 ms). Mamba-2's state is 49 KB at every length and its time
+  stays at 4.5–5.7 ms. At 256 tokens attention is faster on this CPU; by 4,096 it is slower. The
+  exact crossing is not stable: two runs of the benchmark put it on different sides of 1,024, so
+  differences under about 1 ms are timing noise here. The hybrid sits in between, with a cache a
+  quarter of the Transformer's. The CfC cell is the cheapest generator: one small matrix step
+  per layer, about 3.5 ms per token and a 2 KB state at any length.
 - **Training throughput.** The plain-PyTorch chunked scan is slower than PyTorch's fused attention
-  at short lengths (7.5k vs 22k tokens/s at 256) and catches up by 8,192, where attention's
-  quadratic cost shows. Fused GPU kernels would change these absolute numbers.
-- **Distillation.** The three distillation runs (Mamba-2 teacher, Transformer student) are queued
-  and their table will be added here when they finish.
+  at short lengths (7.3k vs 24k tokens/s at 256) and catches up by 8,192, where attention's
+  quadratic cost shows. The CfC loop processes about 1,000–1,400 tokens/s at every length. Fused
+  GPU kernels would change these absolute numbers.
+- **Distillation.** Mamba-2 had the lower loss, so it taught the Transformer. With the same data,
+  steps and seed, the distilled Transformer reaches 2.530 bits/char against 2.700 from scratch
+  (-0.171, p = 0.006). Every seed improved, by 0.16 to 0.19, so soft targets from a different
+  architecture carry useful signal. The student closes about 40% of the gap to its teacher
+  (2.281) and is still well behind it. Two caveats: distillation costs a teacher forward pass per
+  step (12 min of training instead of 8.5), and part of the gain may just be faster early
+  learning, since the from-scratch Transformer had not converged either.
 
 ## The layer
 
@@ -194,6 +219,10 @@ tests/
   training speed here says little about optimised implementations; the generation-cost
   comparison (fixed state vs growing cache) does not depend on kernels.
 - Three seeds per model. The p-values are reported so small differences are not over-read.
+- The CfC cell is tested only on evenly spaced characters (Δt = 1), not on the irregularly
+  sampled time series it was designed for, so this says nothing about its main strength.
+- Timings come from one laptop CPU that was also running other jobs at times; the inference
+  benchmark was run twice and moved by up to about 2 ms per token between runs.
 
 ## References
 

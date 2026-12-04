@@ -3,136 +3,180 @@
     {
       "pattern": "AAAA",
       "context": 256,
-      "ms_per_token": 3.446,
+      "ms_per_token": 2.73,
       "cache_kb": 1152.0
     },
     {
       "pattern": "AAAA",
       "context": 1024,
-      "ms_per_token": 4.161,
+      "ms_per_token": 4.935,
       "cache_kb": 4224.0
     },
     {
       "pattern": "AAAA",
       "context": 4096,
-      "ms_per_token": 7.253,
+      "ms_per_token": 7.093,
       "cache_kb": 16512.0
     },
     {
       "pattern": "AAAA",
       "context": 8192,
-      "ms_per_token": 12.763,
+      "ms_per_token": 10.272,
       "cache_kb": 32896.0
     },
     {
       "pattern": "MMMM",
       "context": 256,
-      "ms_per_token": 5.004,
+      "ms_per_token": 5.233,
       "cache_kb": 49.0
     },
     {
       "pattern": "MMMM",
       "context": 1024,
-      "ms_per_token": 4.906,
+      "ms_per_token": 4.498,
       "cache_kb": 49.0
     },
     {
       "pattern": "MMMM",
       "context": 4096,
-      "ms_per_token": 5.509,
+      "ms_per_token": 4.685,
       "cache_kb": 49.0
     },
     {
       "pattern": "MMMM",
       "context": 8192,
-      "ms_per_token": 5.439,
+      "ms_per_token": 5.661,
       "cache_kb": 49.0
     },
     {
       "pattern": "MMAM",
       "context": 256,
-      "ms_per_token": 5.17,
+      "ms_per_token": 5.364,
       "cache_kb": 324.8
     },
     {
       "pattern": "MMAM",
       "context": 1024,
-      "ms_per_token": 5.391,
+      "ms_per_token": 5.544,
       "cache_kb": 1092.8
     },
     {
       "pattern": "MMAM",
       "context": 4096,
-      "ms_per_token": 5.864,
+      "ms_per_token": 5.043,
       "cache_kb": 4164.8
     },
     {
       "pattern": "MMAM",
       "context": 8192,
-      "ms_per_token": 6.971,
+      "ms_per_token": 6.587,
       "cache_kb": 8260.8
+    },
+    {
+      "pattern": "LLLL",
+      "context": 256,
+      "ms_per_token": 3.475,
+      "cache_kb": 1.5
+    },
+    {
+      "pattern": "LLLL",
+      "context": 1024,
+      "ms_per_token": 3.505,
+      "cache_kb": 1.5
+    },
+    {
+      "pattern": "LLLL",
+      "context": 4096,
+      "ms_per_token": 3.303,
+      "cache_kb": 1.5
+    },
+    {
+      "pattern": "LLLL",
+      "context": 8192,
+      "ms_per_token": 3.665,
+      "cache_kb": 1.5
     }
   ],
   "forward": [
     {
       "pattern": "AAAA",
       "length": 256,
-      "tokens_per_s": 22156
+      "tokens_per_s": 23973
     },
     {
       "pattern": "AAAA",
       "length": 1024,
-      "tokens_per_s": 26178
+      "tokens_per_s": 25267
     },
     {
       "pattern": "AAAA",
       "length": 4096,
-      "tokens_per_s": 14458
+      "tokens_per_s": 14076
     },
     {
       "pattern": "AAAA",
       "length": 8192,
-      "tokens_per_s": 8804
+      "tokens_per_s": 8760
     },
     {
       "pattern": "MMMM",
       "length": 256,
-      "tokens_per_s": 7535
+      "tokens_per_s": 7262
     },
     {
       "pattern": "MMMM",
       "length": 1024,
-      "tokens_per_s": 16207
+      "tokens_per_s": 15890
     },
     {
       "pattern": "MMMM",
       "length": 4096,
-      "tokens_per_s": 12314
+      "tokens_per_s": 12226
     },
     {
       "pattern": "MMMM",
       "length": 8192,
-      "tokens_per_s": 8042
+      "tokens_per_s": 7900
     },
     {
       "pattern": "MMAM",
       "length": 256,
-      "tokens_per_s": 9514
+      "tokens_per_s": 9596
     },
     {
       "pattern": "MMAM",
       "length": 1024,
-      "tokens_per_s": 18225
+      "tokens_per_s": 18370
     },
     {
       "pattern": "MMAM",
       "length": 4096,
-      "tokens_per_s": 12506
+      "tokens_per_s": 12759
     },
     {
       "pattern": "MMAM",
       "length": 8192,
-      "tokens_per_s": 8237
+      "tokens_per_s": 8131
+    },
+    {
+      "pattern": "LLLL",
+      "length": 256,
+      "tokens_per_s": 1032
+    },
+    {
+      "pattern": "LLLL",
+      "length": 1024,
+      "tokens_per_s": 1071
+    },
+    {
+      "pattern": "LLLL",
+      "length": 4096,
+      "tokens_per_s": 1370
+    },
+    {
+      "pattern": "LLLL",
+      "length": 8192,
+      "tokens_per_s": 1354
     }
   ],
   "threads": 10

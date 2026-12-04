@@ -1,0 +1,11 @@
+{
+  "name": "LLLL_s0",
+  "pattern": "LLLL",
+  "seed": 0,
+  "n_params": 831616,
+  "teacher": null,
+  "val_loss": 1.6732,
+  "val_bpc": 2.413917342415414,
+  "train_seconds": 2455.5,
+  "train_tokens_per_s": 2002
+}

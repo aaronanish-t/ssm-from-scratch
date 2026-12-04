@@ -1,0 +1,18 @@
+[AAAA_kd_s0] 841,984 params | 1200 steps x 4096 tokens
+[AAAA_kd_s0] step 200 | train 2.2565 | val 2.6837 | 114s
+[AAAA_kd_s0] step 400 | train 1.6631 | val 2.2795 | 230s
+[AAAA_kd_s0] step 600 | train 1.4316 | val 2.0425 | 347s
+[AAAA_kd_s0] step 800 | train 1.1352 | val 1.8829 | 464s
+[AAAA_kd_s0] step 1000 | train 1.0602 | val 1.7798 | 582s
+[AAAA_kd_s0] step 1200 | train 1.0102 | val 1.7388 | 700s
+{
+  "name": "AAAA_kd_s0",
+  "pattern": "AAAA",
+  "seed": 0,
+  "n_params": 841984,
+  "teacher": "MMMM_s0",
+  "val_loss": 1.7388,
+  "val_bpc": 2.5085581370977295,
+  "train_seconds": 699.8,
+  "train_tokens_per_s": 7023
+}

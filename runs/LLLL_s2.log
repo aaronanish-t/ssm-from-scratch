@@ -1,0 +1,18 @@
+[LLLL_s2] 831,616 params | 1200 steps x 4096 tokens
+[LLLL_s2] step 200 | train 2.2939 | val 2.2517 | 393s
+[LLLL_s2] step 400 | train 1.9797 | val 2.0125 | 773s
+[LLLL_s2] step 600 | train 1.8753 | val 1.8665 | 1180s
+[LLLL_s2] step 800 | train 1.7367 | val 1.7727 | 1592s
+[LLLL_s2] step 1000 | train 1.6825 | val 1.7033 | 2008s
+[LLLL_s2] step 1200 | train 1.6561 | val 1.6730 | 2418s
+{
+  "name": "LLLL_s2",
+  "pattern": "LLLL",
+  "seed": 2,
+  "n_params": 831616,
+  "teacher": null,
+  "val_loss": 1.673,
+  "val_bpc": 2.413628803407236,
+  "train_seconds": 2417.9,
+  "train_tokens_per_s": 2033
+}

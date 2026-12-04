@@ -1,0 +1,11 @@
+{
+  "name": "AAAA_kd_s2",
+  "pattern": "AAAA",
+  "seed": 2,
+  "n_params": 841984,
+  "teacher": "MMMM_s2",
+  "val_loss": 1.7526,
+  "val_bpc": 2.528467328661997,
+  "train_seconds": 712.2,
+  "train_tokens_per_s": 6901
+}
