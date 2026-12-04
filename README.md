@@ -1,10 +1,12 @@
-# Mamba-2 from scratch, against a Transformer and a hybrid
+# Mamba-2 from scratch, against a Transformer, a hybrid and a liquid network
 
 [![tests](https://github.com/aaronanish-t/ssm-from-scratch/actions/workflows/tests.yml/badge.svg)](https://github.com/aaronanish-t/ssm-from-scratch/actions/workflows/tests.yml)
 
 A from-scratch PyTorch implementation of the **Mamba-2 selective state space layer**
 (the SSD algorithm from Dao & Gu, *Transformers are SSMs*, 2024), and a controlled comparison
-with attention: same data, same parameter count (~0.8M), same training tokens, three seeds each.
+with attention and with a liquid neural network (the closed-form continuous-time cell of
+Hasani et al., 2022): same data, same parameter count (~0.8M), same training tokens, three seeds
+each.
 
 Four questions, each with its own measurement:
 
@@ -116,6 +118,24 @@ sequence, that a run can be split and resumed from the state, and that the outpu
 `tests/test_model.py` checks that token-by-token generation with caches gives exactly the logits
 of the full forward pass, for every model.
 
+## The liquid cell
+
+`ssm/cfc.py` implements the closed-form continuous-time (CfC) cell, the fast form of a liquid
+time-constant network (Hasani et al., 2022), as in the default mode of the authors' `ncps`
+package:
+
+```
+z     = lecun_tanh(W_in x_t + W_rec h_{t-1} + b)
+h_t   = tanh(f(z)) · (1 - σ(a(z)·Δt + b(z))) + tanh(g(z)) · σ(a(z)·Δt + b(z))
+```
+
+The interpolation gate depends on the elapsed time Δt, which is what lets the cell handle
+irregularly sampled data. Characters are evenly spaced, so Δt = 1 here and that ability is not
+tested. Like Mamba-2 it keeps a fixed-size state, but its update is non-linear in `h`, so there is
+no parallel scan: training loops over the 256 positions (the input half of the backbone is still
+computed for all positions at once). The tests check the cell the same way as the others: causal,
+step-by-step generation equal to the full forward pass, and a constant-size cache.
+
 ## The comparison
 
 Every layer is `x + Mixer(RMSNorm(x))` followed by `x + MLP(RMSNorm(x))`; only the mixer changes:
@@ -125,6 +145,7 @@ Every layer is `x + Mixer(RMSNorm(x))` followed by `x + MLP(RMSNorm(x))`; only t
 | `AAAA` | 4 × causal self-attention (4 heads), PyTorch's fused kernel | learned, 256 |
 | `MMMM` | 4 × Mamba-2 (10 heads of 16 channels, state size 16) | none needed |
 | `MMAM` | 3 × Mamba-2 + 1 attention in the third layer | none (as in Jamba) |
+| `LLLL` | 4 × liquid CfC cell (state 96, backbone 96) | none needed |
 
 The Mamba-2 width (160) was chosen so that a Mamba-2 mixer has about as many parameters as an
 attention mixer; the whole models differ by under 3%, and most of that is the Transformer's
@@ -140,13 +161,13 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 
 python -m ssm.data                                     # ~30M characters of Malayalam Wikipedia
-for s in 0 1 2; do for p in AAAA MMMM MMAM; do python -m ssm.train --pattern $p --seed $s; done; done
+for s in 0 1 2; do for p in AAAA MMMM MMAM LLLL; do python -m ssm.train --pattern $p --seed $s; done; done
 python -m ssm.length_eval                              # results/length.json
 python -m ssm.inference_bench                          # results/inference.json
 # distillation, e.g. Transformer teacher -> Mamba-2 student, for seeds 0 1 2:
 python -m ssm.train --pattern MMMM --seed 0 --teacher runs/AAAA_s0   # -> runs/MMMM_kd_s0
 python -m ssm.report                                   # tables above + results/val_curves.png
-pytest                                                 # 28 tests, tiny models, no download
+pytest                                                 # 34 tests, tiny models, no download
 ```
 
 ## Layout
@@ -154,6 +175,7 @@ pytest                                                 # 28 tests, tiny models, 
 ```
 ssm/
   ssd.py              the SSD recurrence: reference loop and chunked algorithm
+  cfc.py              the liquid closed-form continuous-time (CfC) cell
   model.py            Mamba-2 mixer, attention mixer, the language model, cached generation
   data.py             corpus download, cleaning, character vocabulary
   train.py            one training run -> runs/<pattern>_s<seed>/ (optionally distilled from a teacher)
@@ -181,6 +203,8 @@ tests/
 - O. Lieber et al., *Jamba: A Hybrid Transformer-Mamba Language Model*, 2024.
 - G. Hinton, O. Vinyals and J. Dean, *Distilling the Knowledge in a Neural Network*, 2015.
 - J. Wang et al., *The Mamba in the Llama: Distilling and Accelerating Hybrid Models*, 2024.
+- R. Hasani et al., *Closed-form continuous-time neural networks*, Nature Machine Intelligence, 2022.
+- R. Hasani et al., *Liquid Time-constant Networks*, AAAI 2021.
 
 ## License
 
